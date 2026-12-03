@@ -99,7 +99,7 @@ export const courseCover = {
 4. Executar `npm run build`, `npm run lint`, `npm run typecheck` e `npm run test:e2e`.
 5. Conferir a primeira dobra em 320, 375, 768 e 1440px, incluindo nitidez, carregamento e hover. Os testes usam a configuração centralizada, por isso a troca não exige editar seletores ou caminhos de imagem nos testes.
 
-O quadro da primeira dobra mantém a proporção 6:5 com `object-fit: contain` e fundo branco. Assim, a arte quadrada aparece inteira, sem cortes ou distorção e sem aumentar a altura do layout. As dimensões do objeto `courseCover` devem sempre refletir o arquivo real. Validar novamente antes de publicar.
+O quadro acompanha a proporção quadrada da arte, com `object-fit: contain` e largura máxima de 480px. A capa aparece inteira, sem cortes, distorção ou faixas laterais extras. O componente `next/image` usa `unoptimized` somente nesta capa para entregar diretamente o WebP sem perdas (1200 × 1200px, aproximadamente 342KiB), sem nova compressão ou redução de resolução. As dimensões do objeto `courseCover` devem sempre refletir o arquivo real. Validar novamente antes de publicar.
 
 ## Antes da publicação
 

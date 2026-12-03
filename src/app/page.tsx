@@ -94,6 +94,7 @@ export default function Home() {
                     width={courseCover.width}
                     height={courseCover.height}
                     sizes="(max-width: 600px) 90vw, (max-width: 1000px) 65vw, 480px"
+                    unoptimized
                     preload
                     className="course-cover"
                   />

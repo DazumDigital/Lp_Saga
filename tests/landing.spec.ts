@@ -270,12 +270,23 @@ test("CTA centralizado nos conteúdos, crédito acessível e capa configurável"
   expect(courseCover.width / courseCover.height).toBe(1);
   await expect(image).toHaveCSS("object-fit", "contain");
   const coverBox = await image.boundingBox();
-  expect(coverBox!.width / coverBox!.height).toBeCloseTo(6 / 5, 2);
+  expect(coverBox!.width / coverBox!.height).toBeCloseTo(1, 2);
+  expect(coverBox!.x).toBeGreaterThanOrEqual(0);
+  expect(coverBox!.x + coverBox!.width).toBeLessThanOrEqual(
+    page.viewportSize()!.width,
+  );
+  await image.evaluate((element: HTMLImageElement) => element.decode());
   expect(
     await image.evaluate((element: HTMLImageElement) =>
-      new URL(element.currentSrc).searchParams.get("url"),
+      new URL(element.currentSrc).pathname,
     ),
   ).toBe(courseCover.src);
+  expect(
+    await image.evaluate((element: HTMLImageElement) => ({
+      width: element.naturalWidth,
+      height: element.naturalHeight,
+    })),
+  ).toEqual({ width: courseCover.width, height: courseCover.height });
   const cta = page.locator(".curriculum-cta [data-checkout]");
   await expect(cta).toContainText("Quero melhorar minha pronúncia");
   await cta.scrollIntoViewIfNeeded();

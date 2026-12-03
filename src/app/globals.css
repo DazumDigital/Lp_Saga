@@ -295,6 +295,10 @@ h2 em {
   color: var(--paper);
   margin-bottom: 19px;
 }
+.cover-hover {
+  max-width: 480px;
+  margin-inline: auto;
+}
 .cover-frame {
   position: relative;
   padding: 15px;
@@ -306,7 +310,7 @@ h2 em {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 6 / 5;
+  aspect-ratio: 1;
   object-fit: contain;
   background: #fff;
   border-radius: 3px;
