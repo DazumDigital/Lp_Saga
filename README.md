@@ -79,19 +79,19 @@ docs/                  # Relatório de homologação
 
 ## Substituir a capa do curso
 
-A capa atual permanece ativa. A referência única está no objeto `courseCover` de `src/lib/content.ts`: caminho público, largura, altura e texto alternativo. O hero usa esses valores com `next/image`; os estilos e o hover não dependem do nome do arquivo.
+A capa aprovada da Mari está em `public/images/capa-curso-saga-in-english.webp`, convertida sem perdas do PNG original `saga_5lpcap.png` (1200 × 1200px). A referência única está no objeto `courseCover` de `src/lib/content.ts`: caminho público, largura, altura e texto alternativo. O hero usa esses valores com `next/image`; os estilos e o hover não dependem do nome do arquivo.
 
-Quando a arte final chegar:
+Para futuras substituições:
 
-1. Conferir a dimensão de origem **1200 × 1000px**, proporção **6:5** (a mesma proporção da capa atual), e exportar um WebP otimizado.
-2. Salvar em **`public/images/capa-curso-final.webp`**. Esse caminho está reservado por convenção; nenhum arquivo vazio, imagem provisória ou placeholder foi criado.
-3. Somente depois de salvar o arquivo, atualizar o objeto em `src/lib/content.ts`:
+1. Conferir as dimensões reais da arte aprovada e exportar um WebP otimizado, sem recortar ou distorcer a composição.
+2. Salvar em `public/images/` com um novo nome de arquivo para evitar cache da arte anterior.
+3. Somente depois de salvar o arquivo, atualizar o objeto em `src/lib/content.ts` com o novo caminho e suas dimensões reais. Configuração atual:
 
 ```ts
 export const courseCover = {
-  src: "/images/capa-curso-final.webp",
+  src: "/images/capa-curso-saga-in-english.webp",
   width: 1200,
-  height: 1000,
+  height: 1200,
   alt: "Capa de O Guia Definitivo de Pronúncia Básica em Inglês, com Leonardo Hermes",
 } as const;
 ```
@@ -99,7 +99,7 @@ export const courseCover = {
 4. Executar `npm run build`, `npm run lint`, `npm run typecheck` e `npm run test:e2e`.
 5. Conferir a primeira dobra em 320, 375, 768 e 1440px, incluindo nitidez, carregamento e hover. Os testes usam a configuração centralizada, por isso a troca não exige editar seletores ou caminhos de imagem nos testes.
 
-Não é necessário alterar o JSX, proporções ou CSS da primeira dobra. Até a entrega da nova arte, manter `src: "/images/capa-curso.webp"` e as dimensões atuais de 1374 × 1145px. A troca de arquivo e configuração é um ajuste futuro e requer nova validação antes de publicar.
+O quadro da primeira dobra mantém a proporção 6:5 com `object-fit: contain` e fundo branco. Assim, a arte quadrada aparece inteira, sem cortes ou distorção e sem aumentar a altura do layout. As dimensões do objeto `courseCover` devem sempre refletir o arquivo real. Validar novamente antes de publicar.
 
 ## Antes da publicação
 

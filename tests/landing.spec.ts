@@ -267,7 +267,10 @@ test("CTA centralizado nos conteúdos, crédito acessível e capa configurável"
   await expect(image).toHaveAttribute("width", String(courseCover.width));
   await expect(image).toHaveAttribute("height", String(courseCover.height));
   await expect(image).toHaveAttribute("alt", courseCover.alt);
-  expect(courseCover.width / courseCover.height).toBeCloseTo(6 / 5, 5);
+  expect(courseCover.width / courseCover.height).toBe(1);
+  await expect(image).toHaveCSS("object-fit", "contain");
+  const coverBox = await image.boundingBox();
+  expect(coverBox!.width / coverBox!.height).toBeCloseTo(6 / 5, 2);
   expect(
     await image.evaluate((element: HTMLImageElement) =>
       new URL(element.currentSrc).searchParams.get("url"),
