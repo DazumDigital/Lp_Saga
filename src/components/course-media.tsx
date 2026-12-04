@@ -1,15 +1,13 @@
 import Image from "next/image";
+import { LessonClip } from "@/components/lesson-clip";
 import { courseCover, courseVideo, type CourseVideo } from "@/lib/content";
 
 export function CourseMedia({ video = courseVideo }: { video?: CourseVideo | null }) {
   return (
-    <div className={`cover-hover${video?.aspectRatio === "9:16" ? " course-media-portrait" : ""}`}>
+    <div className={`cover-hover${video ? " course-media-video" : ""}${video?.aspectRatio === "9:16" ? " course-media-portrait" : ""}`}>
       <div className="cover-frame">
         {video?.kind === "file" ? (
-          <video className="course-video" src={video.src} poster={courseCover.src} controls playsInline preload="none" aria-label="Apresentação do curso com Leonardo Hermes">
-            <track kind="captions" src={video.captions} srcLang="pt-BR" label="Português" default />
-            Seu navegador não suporta vídeo. A aula está disponível pela Kiwify.
-          </video>
+          <LessonClip src={video.src} poster={courseCover.src} captions={video.captions} />
         ) : video?.kind === "embed" ? (
           <iframe className="course-video" src={video.src} title={video.title} loading="lazy" allow="fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
         ) : (

@@ -20,7 +20,7 @@ export type CourseVideo =
   | { kind: "file"; src: string; captions: string; aspectRatio: "1:1" | "9:16" }
   | { kind: "embed"; src: string; title: string; aspectRatio: "1:1" | "9:16" };
 
-// A capa aprovada permanece visível até a entrega do vídeo final.
+// A capa permanece até a entrega do corte. Preferir MP4 vertical 9:16 com legendas.
 export const courseVideo: CourseVideo | null = null;
 
 export type Testimonial =
@@ -110,10 +110,6 @@ export const questions = [
   {
     question: "Como recebo o acesso?",
     answer: "Por e-mail, logo após a confirmação do pagamento, na área de membros da Kiwify.",
-  },
-  {
-    question: "Serve para iniciante?",
-    answer: "A aula é para quem já estudou inglês e quer melhorar a pronúncia.",
   },
   {
     question: "E se o acesso não chegar?",

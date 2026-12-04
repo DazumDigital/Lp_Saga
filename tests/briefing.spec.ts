@@ -74,14 +74,14 @@ test("CTA principal na primeira tela e barra mobile só após o hero, sem sobrep
   await expect(sticky).not.toBeVisible();
 });
 
-test("capa permanece integral e vídeo está preparado com poster, controles e legendas", async ({ page }) => {
+test("capa permanece integral e corte está preparado com autoplay mudo, loop e controles", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".course-cover")).toHaveAttribute("src", courseCover.src);
   await expect(page.locator(".course-cover")).not.toHaveAttribute("srcset");
   await expect(page.locator(".hero video, .hero iframe")).toHaveCount(0);
   await expect(page.locator('link[rel="preload"][as="image"]')).toHaveAttribute("href", courseCover.src);
   const file = renderToStaticMarkup(createElement(CourseMedia, { video: { kind: "file", src: "/videos/apresentacao.mp4", captions: "/videos/apresentacao.vtt", aspectRatio: "9:16" } }));
-  expect(file).toContain("controls");expect(file).toContain("playsInline");expect(file).toContain('preload="none"');expect(file).toContain(`poster="${courseCover.src}"`);expect(file).toContain('kind="captions"');expect(file).not.toMatch(/autoplay/i);
+  expect(file).toContain("controls");expect(file).toContain("playsInline");expect(file).toContain('preload="metadata"');expect(file).toContain(`poster="${courseCover.src}"`);expect(file).toContain('kind="captions"');expect(file).toMatch(/autoplay/i);expect(file).toMatch(/muted/i);expect(file).toMatch(/loop/i);
   const embed = renderToStaticMarkup(createElement(CourseMedia, { video: { kind: "embed", src: "https://www.youtube-nocookie.com/embed/video-aprovado?controls=1&autoplay=0", title: "Apresentação do curso", aspectRatio: "1:1" } }));
   expect(embed).toContain('<iframe');expect(embed).toContain('title="Apresentação do curso"');expect(embed).not.toContain('allow="autoplay');
 });
@@ -103,7 +103,9 @@ test("exemplos aprovados, garantia e FAQ refletem as condições confirmadas", a
   await expect(page.locator(".guarantee")).toContainText("Garantia de 7 dias.");
   await expect(page.locator(".guarantee")).toContainText("devolvemos 100% do valor");
   for (const note of await page.locator(".purchase-benefits").all()) await expect(note).toHaveText("Acesso imediato e vitalício · Pagamento único · Garantia de 7 dias");
-  for (const [question, answer] of [["Posso pedir reembolso?", "Sim, em até 7 dias após a compra."], ["Quais as formas de pagamento?", "Cartão e PIX"], ["Como recebo o acesso?", "Por e-mail"], ["Serve para iniciante?", "quem já estudou inglês"], ["E se o acesso não chegar?", "WhatsApp"]]) {
+  await expect(page.getByText("Serve para iniciante?", { exact: true })).toHaveCount(0);
+  await expect(page.locator("details")).toHaveCount(6);
+  for (const [question, answer] of [["Posso pedir reembolso?", "Sim, em até 7 dias após a compra."], ["Quais as formas de pagamento?", "Cartão e PIX"], ["Como recebo o acesso?", "Por e-mail"], ["E se o acesso não chegar?", "WhatsApp"]]) {
     const item = page.locator("details").filter({ has: page.getByText(question, { exact: true }) });
     await item.locator("summary").click();await expect(item.locator("p")).toContainText(answer);
   }
