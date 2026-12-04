@@ -5,6 +5,7 @@ import {
   saveCookieConsent,
   type MarketingConsent,
 } from "@/lib/cookie-consent";
+import { isMetaPixelHost } from "@/lib/meta-pixel-config";
 
 export type { MarketingConsent } from "@/lib/cookie-consent";
 
@@ -84,7 +85,7 @@ function clearPixelCookies() {
 
 function bootstrapQueue() {
   if (window.fbq) return;
-  // Fila oficial do Pixel, sem inserir o SDK antes do consentimento.
+  // Fila oficial; iniciar revogado evita eventos antes de reler a decisão salva.
   const queue = function (...args: unknown[]) {
     if (queue.callMethod) queue.callMethod(...args);
     else queue.queue.push(args);
@@ -109,7 +110,7 @@ function applyConsent(state: PixelRuntime) {
     state.page = page;
     state.view += 1;
   }
-  if (state.consent !== "granted") {
+  if (!isMetaPixelHost(window.location.hostname) || state.consent === "denied") {
     if (state.allowed) window.fbq?.("consent", "revoke");
     state.allowed = false;
     clearPixelCookies();
@@ -154,13 +155,13 @@ function applyConsent(state: PixelRuntime) {
     state.allowed = true;
   }
   if (state.page !== null && state.trackedView !== state.view) {
-    // Somente este Pixel; nenhuma compra, lead, clique ou checkout é registrado.
-    window.fbq?.("trackSingle", META_PIXEL_ID, "PageView");
+    // PageView padrão. Nenhuma compra, lead, clique ou checkout é registrado.
+    window.fbq?.("track", "PageView");
     state.trackedView = state.view;
   }
 }
 
-/** Chamar apenas em resposta à escolha explícita ou válida restaurada por uma CMP. */
+/** Preserva a escolha explícita; sem decisão, a política aprovada é opt-out. */
 export function setMarketingConsent(consent: MarketingConsent) {
   if (typeof window === "undefined") return;
   if (!["unknown", "granted", "denied"].includes(consent)) return;

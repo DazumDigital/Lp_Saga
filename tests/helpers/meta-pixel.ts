@@ -1,8 +1,21 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, type BrowserContext } from "@playwright/test";
 
 export const sdk = "https://connect.facebook.net/en_US/fbevents.js";
 export const pixel = "1452823256403698";
 export const consentKey = "saga:cookie-consent:v1";
+export const officialOrigin = "https://www.sagaeloquencia.com";
+const proxiedContexts = new WeakSet<BrowserContext>();
+
+/** Simula a origem oficial com o build LOCAL. Nunca acessa a produção real. */
+export async function proxyOfficialOrigin(context: BrowserContext) {
+  if (proxiedContexts.has(context)) return;
+  proxiedContexts.add(context);
+  await context.route(`${officialOrigin}/**`, async (route) => {
+    const url = new URL(route.request().url());
+    const response = await route.fetch({ url: `http://127.0.0.1:3000${url.pathname}${url.search}` });
+    await route.fulfill({ response });
+  });
+}
 
 const mockSdk = `(() => {
   const queue = window.fbq;
@@ -33,7 +46,8 @@ export async function interceptMeta(page: Page, gate?: Promise<void>) {
 }
 
 export async function ready(page: Page) {
-  await page.goto("/");
+  await proxyOfficialOrigin(page.context());
+  await page.goto(`${officialOrigin}/`);
   await expect
     .poll(() => page.evaluate(() => typeof window.sagaMarketingConsent?.set))
     .toBe("function");

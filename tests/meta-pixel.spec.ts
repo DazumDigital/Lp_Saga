@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { calls, consent, consentKey, interceptMeta, pixel, ready, sdk } from "./helpers/meta-pixel";
 
-test("sem escolha, rejeição e valores inválidos não carregam a Meta", async ({ page }) => {
+test("recusa salva bloqueia o SDK e valores inválidos não alteram a escolha", async ({ page }) => {
+  await page.addInitScript((key) => localStorage.setItem(key, JSON.stringify({ version: 1, marketing: "denied" })), consentKey);
   const requests = await interceptMeta(page);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -9,7 +10,7 @@ test("sem escolha, rejeição e valores inválidos não carregam a Meta", async 
     if (message.type() === "error") errors.push(message.text());
   });
   await ready(page);
-  expect(await page.evaluate(() => window.sagaMarketingConsent!.get())).toBe("unknown");
+  expect(await page.evaluate(() => window.sagaMarketingConsent!.get())).toBe("denied");
   await consent(page, "denied");
   await page.evaluate(() => {
     localStorage.setItem("marketing-consent", "granted");
@@ -37,8 +38,8 @@ test("aceite carrega SDK assíncrono e inicializa uma vez, somente com PageView"
   );
   await ready(page);
   await consent(page, "granted");
-  await expect.poll(() => calls(page, "trackSingle")).toEqual([
-    ["trackSingle", pixel, "PageView"],
+  await expect.poll(() => calls(page, "track")).toEqual([
+    ["track", "PageView"],
   ]);
   for (let index = 0; index < 3; index += 1) await consent(page, "granted");
   await expect(page.locator("#saga-meta-pixel-sdk")).toHaveAttribute("src", sdk);
@@ -46,10 +47,10 @@ test("aceite carrega SDK assíncrono e inicializa uma vez, somente com PageView"
   expect(await calls(page, "init")).toEqual([["init", pixel]]);
   expect(await calls(page, "set")).toEqual([["set", "autoConfig", false, pixel]]);
   const popup = page.waitForEvent("popup");
-  await page.locator("[data-checkout]").first().click();
+  await page.locator(".hero-purchase [data-checkout]").click();
   await (await popup).close();
-  expect(await calls(page, "trackSingle")).toEqual([["trackSingle", pixel, "PageView"]]);
-  expect(await calls(page, "track")).toEqual([]);
+  expect(await calls(page, "track")).toEqual([["track", "PageView"]]);
+  expect(await calls(page, "trackCustom")).toEqual([]);
   expect(requests).toEqual([sdk]);
   expect(errors).toEqual([]);
 });
@@ -58,17 +59,17 @@ test("navegação conta uma vez por visualização e ignora âncoras e repetiç�
   const requests = await interceptMeta(page);
   await ready(page);
   await consent(page, "granted");
-  await expect.poll(() => calls(page, "trackSingle")).toHaveLength(1);
+  await expect.poll(() => calls(page, "track")).toHaveLength(1);
   await page.evaluate(() => history.pushState(null, "", "?view=2"));
-  await expect.poll(() => calls(page, "trackSingle")).toHaveLength(2);
+  await expect.poll(() => calls(page, "track")).toHaveLength(2);
   await page.evaluate(() => {
     history.replaceState(null, "", "?view=2");
     location.hash = "o-curso";
   });
   await consent(page, "granted");
-  expect(await calls(page, "trackSingle")).toHaveLength(2);
+  expect(await calls(page, "track")).toHaveLength(2);
   await page.evaluate(() => history.pushState(null, "", "/"));
-  await expect.poll(() => calls(page, "trackSingle")).toHaveLength(3);
+  await expect.poll(() => calls(page, "track")).toHaveLength(3);
   expect(await calls(page, "init")).toHaveLength(1);
   expect(requests).toEqual([sdk]);
 });
@@ -77,7 +78,7 @@ test("revogar interrompe PageView, remove cookies próprios e não duplica ao re
   await interceptMeta(page);
   await ready(page);
   await consent(page, "granted");
-  await expect.poll(() => calls(page, "trackSingle")).toHaveLength(1);
+  await expect.poll(() => calls(page, "track")).toHaveLength(1);
   await page.evaluate(() => {
     document.cookie = "_fbp=teste; Path=/";
     document.cookie = "_fbc=teste; Path=/";
@@ -89,13 +90,13 @@ test("revogar interrompe PageView, remove cookies próprios e não duplica ao re
   );
   expect(await page.evaluate(() => document.cookie)).not.toMatch(/_fb[pc]=/);
   await consent(page, "granted");
-  expect(await calls(page, "trackSingle")).toHaveLength(1);
-  await consent(page, "unknown");
+  expect(await calls(page, "track")).toHaveLength(1);
+  await consent(page, "denied");
   await page.evaluate(() => history.pushState(null, "", "?view=denied"));
   await expect.poll(() => page.evaluate(() => window.__sagaMetaPixel?.page)).toBe("/?view=denied");
-  expect(await calls(page, "trackSingle")).toHaveLength(1);
+  expect(await calls(page, "track")).toHaveLength(1);
   await consent(page, "granted");
-  await expect.poll(() => calls(page, "trackSingle")).toHaveLength(2);
+  await expect.poll(() => calls(page, "track")).toHaveLength(2);
   expect(await calls(page, "init")).toHaveLength(1);
 });
 
@@ -103,7 +104,7 @@ test("aceite junto de uma navegação não envia a visualização anterior nem d
   await interceptMeta(page);
   await ready(page);
   await consent(page, "granted");
-  await expect.poll(() => calls(page, "trackSingle")).toHaveLength(1);
+  await expect.poll(() => calls(page, "track")).toHaveLength(1);
   await consent(page, "denied");
   await page.evaluate(() => history.pushState(null, "", "?view=blocked"));
   await expect.poll(() => page.evaluate(() => window.__sagaMetaPixel?.page)).toBe("/?view=blocked");
@@ -112,7 +113,7 @@ test("aceite junto de uma navegação não envia a visualização anterior nem d
     window.sagaMarketingConsent!.set("granted");
   });
   await expect.poll(() => page.evaluate(() => window.__sagaMetaPixel?.page)).toBe("/?view=accepted");
-  expect(await calls(page, "trackSingle")).toHaveLength(2);
+  expect(await calls(page, "track")).toHaveLength(2);
   expect(await calls(page, "init")).toHaveLength(1);
 });
 
@@ -127,9 +128,9 @@ test("revogação durante download impede inicialização e eventos atrasados", 
   release();
   await expect.poll(() => page.evaluate(() => window.__sagaMetaPixel?.ready)).toBe(true);
   expect(await calls(page, "init")).toEqual([]);
-  expect(await calls(page, "trackSingle")).toEqual([]);
+  expect(await calls(page, "track")).toEqual([]);
   await consent(page, "granted");
-  await expect.poll(() => calls(page, "trackSingle")).toEqual([["trackSingle", pixel, "PageView"]]);
+  await expect.poll(() => calls(page, "track")).toEqual([["track", "PageView"]]);
   expect(await calls(page, "init")).toEqual([["init", pixel]]);
   expect(requests).toEqual([sdk]);
 });
@@ -138,11 +139,11 @@ test("escolha válida é restaurada sem duplicar inicialização ou PageView", a
   const requests = await interceptMeta(page);
   await ready(page);
   await consent(page, "granted");
-  await expect.poll(() => calls(page, "trackSingle")).toHaveLength(1);
+  await expect.poll(() => calls(page, "track")).toHaveLength(1);
   expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), consentKey)).toEqual({ version: 1, marketing: "granted" });
   await page.reload();
   await expect.poll(() => page.evaluate(() => window.sagaMarketingConsent?.get())).toBe("granted");
-  await expect.poll(() => calls(page, "trackSingle")).toHaveLength(1);
+  await expect.poll(() => calls(page, "track")).toHaveLength(1);
   await consent(page, "granted");
   expect(await calls(page, "init")).toHaveLength(1);
   expect(requests).toEqual([sdk, sdk]);
@@ -155,7 +156,7 @@ test("sem JavaScript não existe fallback que envie dados à Meta", async ({ bro
   const requests = await interceptMeta(page);
   await page.goto("http://127.0.0.1:3000/");
   await expect(page.locator("h1")).toBeVisible();
-  await expect(page.locator("[data-checkout]")).toHaveCount(5);
+  await expect(page.locator("[data-checkout]")).toHaveCount(6);
   await expect(page.locator('noscript img[src*="facebook"]')).toHaveCount(0);
   expect(requests).toEqual([]);
   await context.close();

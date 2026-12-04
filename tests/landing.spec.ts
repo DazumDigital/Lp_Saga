@@ -41,7 +41,7 @@ test("conteúdo, links, responsividade e FAQ", async ({ page }, testInfo) => {
     expect(ratio).toBeCloseTo(1214 / 578, 2);
   }
   await expect(page.locator("h1 em, h1 i")).toHaveCount(0);
-  await expect(page.locator(".hero-highlight")).toHaveText("saia do básico");
+  await expect(page.locator(".hero-highlight")).toHaveText("'like'");
   expect(
     await page.locator(".hero-highlight").evaluate((element) => {
       const highlight = getComputedStyle(element);
@@ -59,36 +59,9 @@ test("conteúdo, links, responsividade e FAQ", async ({ page }, testInfo) => {
     sameWeight: true,
     color: "rgb(255, 183, 27)",
   });
-  await expect(page.locator(".hero-example-title")).toHaveText(
-    "Pare de falar 'lai-ki' quando quiser dizer 'like'.",
-  );
-  await expect(page.locator(".hero-example-description")).toHaveText(
-    "Pequenos detalhes na pronúncia fazem diferença. Aprenda a identificar e corrigir esses sons.",
-  );
-  await expect(page.locator(".hero-example-sound")).toHaveText("lai-ki");
-  await expect(page.locator(".hero-example-word")).toHaveText("like");
-  expect(
-    await page.locator(".hero-example-title").evaluate((element) => {
-      const style = getComputedStyle(element);
-      const support = getComputedStyle(element.nextElementSibling!);
-      return {
-        size: parseFloat(style.fontSize),
-        weight: style.fontWeight,
-        supportSmaller:
-          parseFloat(support.fontSize) < parseFloat(style.fontSize),
-      };
-    }),
-  ).toEqual({ size: 16, weight: "500", supportSmaller: true });
-  expect(
-    await page
-      .locator(".hero-example-sound")
-      .evaluate((element) => getComputedStyle(element).color),
-  ).toBe("rgb(255, 255, 255)");
-  expect(
-    await page
-      .locator(".hero-example-word")
-      .evaluate((element) => getComputedStyle(element).color),
-  ).toBe("rgb(255, 255, 255)");
+  await expect(page.locator("h1")).toHaveText("Pare de falar 'lai-ki' quando quiser dizer 'like'");
+  await expect(page.locator(".hero-credibility")).toHaveText("Com Leonardo Hermes, quase 30 anos ensinando inglês");
+  await expect(page.locator(".topic-example")).toHaveCount(6);
   await expect(page.locator(".topic")).toHaveCount(6);
   await expect(page.locator("#curriculum-title")).toHaveText(
     "Corrija os erros mais comuns do nível básico",
@@ -103,7 +76,7 @@ test("conteúdo, links, responsividade e FAQ", async ({ page }, testInfo) => {
     /I, EE e EA/,
   ];
   for (const [index, subject] of realSubjects.entries()) {
-    await expect(page.locator(".topic p").nth(index)).toContainText(subject);
+    await expect(page.locator(".topic-description").nth(index)).toContainText(subject);
   }
   await expect(page.locator(".instructor-bio")).toContainText(
     "quase 30 anos de experiência ensinando inglês.",
@@ -121,7 +94,7 @@ test("conteúdo, links, responsividade e FAQ", async ({ page }, testInfo) => {
   ).toBe(page.viewportSize()!.width > 600 ? 2 : 1);
   await expect(page.locator(".time-stamp")).toHaveCount(0);
   await expect(page.locator(".hero-description")).toContainText(
-    "aproximadamente 30 minutos",
+    "Em 30 minutos",
   );
   expect(
     await page
@@ -135,7 +108,7 @@ test("conteúdo, links, responsividade e FAQ", async ({ page }, testInfo) => {
     /30 minutos/,
   );
   const purchaseLinks = page.locator("a[data-checkout]");
-  await expect(purchaseLinks).toHaveCount(5);
+  await expect(purchaseLinks).toHaveCount(6);
   for (const link of await purchaseLinks.all()) {
     await expect(link).toHaveAttribute("href", checkout);
     await expect(link).toHaveAttribute("target", "_blank");
@@ -231,6 +204,7 @@ test("todos os CTAs abrem o destino de compra em nova aba", async ({
   );
   await page.goto("/");
   for (const button of await page.locator("a[data-checkout]").all()) {
+    if (!(await button.isVisible())) continue;
     const popupPromise = page.waitForEvent("popup");
     await button.click();
     const popup = await popupPromise;
@@ -288,7 +262,7 @@ test("CTA centralizado nos conteúdos, crédito acessível e capa configurável"
     })),
   ).toEqual({ width: courseCover.width, height: courseCover.height });
   const cta = page.locator(".curriculum-cta [data-checkout]");
-  await expect(cta).toContainText("Quero melhorar minha pronúncia");
+  await expect(cta).toContainText("Quero a aula por R$ 47,90");
   await cta.scrollIntoViewIfNeeded();
   await expect
     .poll(() =>
@@ -488,7 +462,7 @@ test("fontes locais, nitidez em repouso e hover dos tópicos", async ({
   ).toBe("none");
   expect(
     await topic
-      .locator("p")
+      .locator(".topic-description")
       .evaluate((element) => getComputedStyle(element).textShadow),
   ).toBe("none");
 
@@ -539,14 +513,14 @@ test("tópicos legíveis e estáveis em dispositivo de toque", async ({
   ).toBe("none");
   expect(
     await topic
-      .locator("p")
+      .locator(".topic-description")
       .evaluate((element) => parseFloat(getComputedStyle(element).fontSize)),
   ).toBeGreaterThanOrEqual(13);
   // Não ativar efeitos de mouse em dispositivos que só oferecem toque.
   for (const [target, transformed] of [
     [".instructor-portrait", ".instructor-photo"],
     [".cover-hover", ".cover-frame"],
-    ["a[data-checkout]", "a[data-checkout]"],
+    [".hero-purchase a[data-checkout]", ".hero-purchase a[data-checkout]"],
     [".steps li", ".step"],
   ]) {
     await page.locator(target).first().hover();
@@ -559,7 +533,7 @@ test("tópicos legíveis e estáveis em dispositivo de toque", async ({
   }
   expect(
     await page
-      .locator("a[data-checkout] .icon")
+      .locator(".hero-purchase a[data-checkout] .icon")
       .first()
       .evaluate((element) => getComputedStyle(element).transform),
   ).toBe("none");
@@ -658,6 +632,7 @@ test("microinterações de imagens, compra e navegação sem alterar o layout", 
     .toBe("none");
 
   for (const button of await page.locator("a[data-checkout]").all()) {
+    if (!(await button.isVisible())) continue;
     const originalColor = await button.evaluate(
       (element) => getComputedStyle(element).backgroundColor,
     );
@@ -752,7 +727,7 @@ test("movimento reduzido elimina zoom, elevação e inclinação das microintera
   for (const [target, transformed] of [
     [".instructor-portrait", ".instructor-photo"],
     [".cover-hover", ".cover-frame"],
-    ["a[data-checkout]", "a[data-checkout]"],
+    [".hero-purchase a[data-checkout]", ".hero-purchase a[data-checkout]"],
     [".steps li", ".step"],
   ]) {
     await page.locator(target).first().hover();
@@ -771,7 +746,7 @@ test("movimento reduzido elimina zoom, elevação e inclinação das microintera
   }
   expect(
     await page
-      .locator("a[data-checkout] .icon")
+      .locator(".hero-purchase a[data-checkout] .icon")
       .first()
       .evaluate((element) => getComputedStyle(element).transform),
   ).toBe("none");

@@ -78,7 +78,7 @@ export function CookieNotice() {
             className="cookie-choice cookie-choice-reject"
             onClick={() => choose("denied")}
           >
-            Rejeitar
+            Recusar
           </button>
         </div>
       </section>

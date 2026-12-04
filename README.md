@@ -77,6 +77,13 @@ docs/                  # Relatório de homologação
 - As animações de entrada liberam suas transformações ao terminar. Não há blur, text-shadow, escala ou font-smoothing imposto nos textos. As rotações da capa e do selo foram removidas para melhorar a nitidez de suas letras. A suavização final continua dependendo do navegador, sistema e monitor.
 - Next.js atualizado para 16.4.6 após auditoria. A dependência de desenvolvimento `@typescript-eslint/typescript-estree` usa um override de `minimatch` para a versão corrigida 11.0.1 ou superior. O lint valida a compatibilidade desse ajuste. ESLint 9 foi mantido por compatibilidade com os plugins do `eslint-config-next`; o npm informa que essa linha saiu de suporte, portanto atualizar o conjunto do linter quando os plugins suportarem ESLint 10.
 
+## Briefing de 04/12/2026
+
+Veja [o acompanhamento da implementação](docs/BRIEFING-2026-12-04.md) para os novos textos,
+CTAs, UTMs, garantia, FAQ, barra mobile e configuração futura de vídeo e depoimentos.
+O [documento do Meta Pixel](docs/META-PIXEL.md) descreve o opt-out aprovado,
+o bloqueio fora do domínio oficial e as verificações pendentes na Kiwify.
+
 ## Substituir a capa do curso
 
 A capa aprovada da Mari está em `public/images/capa-curso-saga-in-english.webp`, convertida sem perdas do PNG original `saga_5lpcap.png` (1200 × 1200px). A referência única está no objeto `courseCover` de `src/lib/content.ts`: caminho público, largura, altura e texto alternativo. O hero usa esses valores com `next/image`; os estilos e o hover não dependem do nome do arquivo.
@@ -109,10 +116,10 @@ O quadro acompanha a proporção quadrada da arte, com `object-fit: contain` e l
 4. Confirmar domínio de produção e adicionar canonical, metadataBase e Open Graph com imagem final aprovada em `src/app/layout.tsx`.
 5. Alterar `robots` para permitir indexação quando a publicação de produção for aprovada. A homologação está intencionalmente com `noindex, nofollow`.
 6. Validar a política de reembolso antes de acrescentar afirmações sobre prazos. Nenhuma promessa foi incluída.
-7. Se forem fornecidos IDs de analytics, pixel ou GTM, o ponto de integração é `src/app/layout.tsx`, com carregamento apropriado via `next/script` e revisão dos requisitos de privacidade aplicáveis. Atualmente não há rastreamento nem cookies próprios.
+7. Meta Pixel integrado em `src/app/layout.tsx`, com restrição ao domínio oficial e a política de cookies aprovada em [META-PIXEL.md](docs/META-PIXEL.md). A CAPI do checkout depende de configuração e validação na Kiwify.
 
-## Vercel (publicação futura)
+## Vercel
 
 O projeto usa Next.js App Router e o build padrão reconhecido pela Vercel: instalação `npm ci`, build `npm run build`, saída automática do Next.js. Não requer variáveis de ambiente. Não é necessário adicionar `vercel.json` para este caso.
 
-**A adaptação SAGA English permanece local na branch `brandboard`, sem novo commit, push ou deploy nesta rodada. A `main` e a versão em produção permanecem preservadas. Homologar visualmente antes de autorizar versionamento e publicação.** O repositório oficial é `DazumDigital/Lp_Saga` (`origin`) e o secundário é `CristianoDazum/Lp_Saga` (`secondary`).
+**A revisão do briefing de 04/12/2026 está autorizada somente em Preview na `brandboard`, para avaliação antes de eventual promoção. A `main` e a produção permanecem preservadas.** O repositório oficial é `DazumDigital/Lp_Saga` (`origin`) e o secundário é `CristianoDazum/Lp_Saga` (`secondary`).

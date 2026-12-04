@@ -1,15 +1,17 @@
 import Image from "next/image";
 import { Brand } from "@/components/brand";
 import { CookiePreferencesLink } from "@/components/cookie-preferences-link";
-import { CheckoutLink } from "@/components/checkout-link";
+import { CourseMedia } from "@/components/course-media";
+import { Guarantee } from "@/components/guarantee";
+import { MobilePurchase } from "@/components/mobile-purchase";
+import { Purchase } from "@/components/purchase";
+import { Testimonials } from "@/components/testimonials";
 import { Icon } from "@/components/icon";
 import { Reveal } from "@/components/reveal";
 import { Soundwave } from "@/components/soundwave";
 import {
   course,
-  courseCover,
   instructorPhoto,
-  pronunciationExample,
   questions,
   topics,
 } from "@/lib/content";
@@ -27,7 +29,7 @@ export default function Home() {
             <a className="nav-link" href="#o-curso">
               O curso
             </a>
-            <CheckoutLink compact>Quero começar</CheckoutLink>
+            <Purchase compact className="header-purchase" />
           </nav>
         </header>
         <main id="conteudo" tabIndex={-1}>
@@ -37,48 +39,15 @@ export default function Home() {
                 <span className="tiny-line" /> SEU INGLÊS, COM MAIS CLAREZA
               </p>
               <h1 id="hero-title" className="hero-enter">
-                Desenvolva a sua
-                <br className="desktop-break" /> pronúncia e
-                <br />{" "}
-                <span className="hero-highlight">saia do básico</span>
+                Pare de falar <span className="headline-sound">&apos;lai-ki&apos;</span>{" "}
+                quando quiser dizer <span className="hero-highlight">&apos;like&apos;</span>
               </h1>
               <p className="hero-description hero-enter">
-                Em uma aula gravada de aproximadamente 30 minutos, Leonardo
-                Hermes apresenta{" "}
-                <strong>6 pontos da pronúncia em inglês</strong> que costumam
-                confundir brasileiros.
+                Em 30 minutos, corrija os 6 erros de pronúncia que todo brasileiro comete.
               </p>
+              <p className="hero-credibility hero-enter">Com Leonardo Hermes, quase 30 anos ensinando inglês</p>
               <div className="hero-purchase hero-enter">
-                <CheckoutLink>Quero melhorar minha pronúncia</CheckoutLink>
-                <p>
-                  <strong>R$ 47,90</strong>
-                  <span>Pagamento único. Sem assinatura.</span>
-                </p>
-              </div>
-              <div className="hero-example hero-enter">
-                <p className="hero-example-title">
-                  {pronunciationExample.title
-                    .split(/\b(lai-ki|like)\b/)
-                    .map((part, index) =>
-                      part === "lai-ki" || part === "like" ? (
-                        <span
-                          key={index}
-                          className={
-                            part === "like"
-                              ? "hero-example-word"
-                              : "hero-example-sound"
-                          }
-                        >
-                          {part}
-                        </span>
-                      ) : (
-                        part
-                      ),
-                    )}
-                </p>
-                <p className="hero-example-description">
-                  {pronunciationExample.description}
-                </p>
+                <Purchase />
               </div>
             </div>
             <div className="hero-visual hero-enter">
@@ -86,20 +55,7 @@ export default function Home() {
                 <span>O GUIA DEFINITIVO</span>
                 <span>PRONÚNCIA / INGLÊS</span>
               </div>
-              <div className="cover-hover">
-                <div className="cover-frame">
-                  <Image
-                    src={courseCover.src}
-                    alt={courseCover.alt}
-                    width={courseCover.width}
-                    height={courseCover.height}
-                    sizes="(max-width: 600px) 90vw, (max-width: 1000px) 65vw, 480px"
-                    unoptimized
-                    preload
-                    className="course-cover"
-                  />
-                </div>
-              </div>
+              <CourseMedia />
               <div className="visual-caption">
                 <span>Da palavra à sua voz.</span>
                 <Soundwave />
@@ -154,14 +110,15 @@ export default function Home() {
                       <span className="topic-number">0{index + 1}</span>
                       <div>
                         <h3>{topic.title}</h3>
-                        <p>{topic.description}</p>
+                        <p className="topic-description">{topic.description}</p>
+                        <p className="topic-example">{topic.example}</p>
                       </div>
                     </article>
                   </Reveal>
                 ))}
               </div>
               <Reveal className="curriculum-cta">
-                <CheckoutLink>Quero melhorar minha pronúncia</CheckoutLink>
+                <Purchase />
               </Reveal>
               <Reveal className="curriculum-note">
                 <span className="note-dot" />
@@ -171,6 +128,8 @@ export default function Home() {
               </Reveal>
             </div>
           </section>
+
+          <Testimonials />
 
           <section
             className="instructor-section"
@@ -239,7 +198,7 @@ export default function Home() {
                   </ol>
                 </Reveal>
                 <Reveal>
-                  <CheckoutLink compact>Quero falar com confiança</CheckoutLink>
+                  <Purchase compact />
                 </Reveal>
               </div>
             </div>
@@ -258,7 +217,7 @@ export default function Home() {
                   Aula gravada <span>•</span> aprox. 30 min <span>•</span>{" "}
                   <strong>R$ 47,90</strong>
                 </p>
-                <CheckoutLink>Acesso vitalício por R$ 47,90</CheckoutLink>
+                <div className="offer-purchase"><Purchase /><Guarantee /></div>
                 <p className="offer-footnote">
                   Pagamento único. Conteúdo disponível pela Kiwify.
                 </p>
@@ -326,6 +285,7 @@ export default function Home() {
           </div>
         </footer>
       </div>
+      <MobilePurchase><Purchase /></MobilePurchase>
     </>
   );
 }

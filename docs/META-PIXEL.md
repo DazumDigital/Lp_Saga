@@ -1,120 +1,71 @@
-# Meta Pixel e aviso de cookies — homologação local
+# Meta Pixel e aviso de cookies
 
-Pixel **1452823256403698**, evento **PageView**, exclusivamente na branch
-`brandboard`. A produção e o checkout separado da `main` não são alterados.
+Pixel **1452823256403698**, SDK oficial `https://connect.facebook.net/en_US/fbevents.js` e evento padrão `fbq('track', 'PageView')`.
 
-## Aviso aprovado para implementação
+## Política aprovada em 04/12/2026
 
-Texto exato: “Este site utiliza cookies para melhorar sua experiência de navegação.”
+O responsável confirmou a mudança de opt-in para **opt-out**, conforme o briefing:
 
-Somente dois botões: **Aceitar** e **Rejeitar**. Não há personalização nem painel
-adicional. O controle **Preferências de cookies** no rodapé reabre o mesmo aviso.
-Os cookies necessários e o funcionamento da LP não são desabilitados pela rejeição.
+- Somente `www.sagaeloquencia.com` pode carregar o SDK ou enviar eventos.
+- Sem escolha salva: o SDK carrega assincronamente e envia um PageView; o aviso permanece visível.
+- **Aceitar** salva `granted` e fecha o aviso. O PageView já enviado não é duplicado.
+- **Recusar** salva `denied`, chama `fbq('consent', 'revoke')` se o SDK/fila já existe, interrompe novos eventos e remove `_fbp`/`_fbc` acessíveis na origem.
+- Uma recusa salva é lida antes de carregar o SDK. No próximo acesso recusado, nenhum SDK, inicialização ou PageView é enviado.
+- A fila começa revogada; a escolha é relida no carregamento do SDK. Uma recusa durante o download impede inicialização e eventos atrasados.
+- Reaceitar na mesma visualização não repete PageView. Uma nova URL/visualização permitida recebe um evento.
+- Localhost, domínio sem `www`, previews da Vercel e outros hosts ficam sem rastreamento, inclusive após Aceitar.
+- Não há `noscript` de rastreamento nem eventos automáticos de compra, lead ou checkout na LP.
 
-- Sem escolha válida: aviso visível após a hidratação; nenhum recurso da Meta é carregado.
-- Aceitar: salva `granted`, esconde o aviso, carrega o SDK oficial assincronamente e envia um único PageView.
-- Rejeitar: salva `denied`, esconde o aviso e não carrega o Pixel em novos acessos.
-- Reabrir o aviso mantém a decisão vigente até clicar em Aceitar ou Rejeitar.
-- Revogar pelo rodapé interrompe novos eventos e remove `_fbp` e `_fbc` acessíveis no domínio da LP, no caminho `/`.
-- Reaceitar na mesma visualização não duplica PageView. Cada novo documento autorizado recebe um PageView.
-- Uma mudança de escolha em outra aba da mesma origem é aplicada nesta aba pelo evento `storage`.
+O texto permanece: “Este site utiliza cookies para melhorar sua experiência de navegação.” Existem somente **Aceitar** e **Recusar**. O controle **Preferências de cookies** no rodapé reabre o mesmo aviso. A barra fixa mobile fica oculta enquanto o aviso está aberto.
 
-## Persistência
+## Persistência e compatibilidade
 
-A preferência é salva no `localStorage` próprio da LP, chave
-`saga:cookie-consent:v1`, com este formato:
+A chave real foi preservada: **`saga:cookie-consent:v1`**. Não usar a chave `cookie-consent` do exemplo genérico.
 
 ```json
 { "version": 1, "marketing": "denied" }
 ```
 
-Somente `granted` e `denied` com versão 1 são aceitos. Dados inválidos, versão
-desconhecida ou preferência removida resultam em bloqueio e nova exibição do aviso.
-A escolha permanece até o visitante alterá-la ou limpar o armazenamento do navegador;
-não foi estabelecido um prazo automático de expiração.
+As escolhas anteriores continuam válidas. Registros inválidos ou removidos são ausência de escolha: exibem o aviso e seguem o opt-out aprovado. Se o armazenamento estiver bloqueado, a escolha vale no documento atual. Alterações em outra aba da mesma origem são sincronizadas por `storage`. A preferência da LP não é automaticamente transferida para a Kiwify, que é outra origem.
 
-Se o navegador bloquear o armazenamento, a escolha vale apenas no documento atual,
-sem erro na LP; no acesso seguinte, o aviso reaparece. A preferência não é enviada
-à Kiwify, que possui integração própria em outra origem.
+## Implementação e verificação
 
-A renderização inicial não mostra um aviso transitório para quem já tem uma escolha
-salva: o servidor envia a região oculta e o cliente lê a preferência antes de exibi-la.
-O Pixel também consulta a escolha antes de carregar, inicializar ou emitir eventos.
+- `src/lib/meta-pixel.ts`: fila, inicialização única, consentimento, cancelamento e PageView por visualização.
+- `src/lib/meta-pixel-config.ts`: host permitido, sem exceção para testes ou preview.
+- `src/lib/cookie-consent.ts`: chave e formato preservados.
+- `src/components/meta-pixel.tsx`: App Router, dentro de Suspense.
+- `src/components/cookie-notice.tsx`: aviso compacto e acessível.
 
-## Estrutura e acessibilidade
+Os testes de Pixel e cookies simulam a origem oficial **servindo o build local**; nenhuma requisição da página de teste é encaminhada à produção e o SDK é interceptado. Isso testa o domínio sem abrir exceções no código.
 
-- `src/lib/cookie-consent.ts`: persistência versionada, notificações entre componentes e abas, abertura e foco.
-- `src/components/cookie-notice.tsx`: região não modal, mensagem exata e dois botões.
-- `src/components/cookie-preferences-link.tsx`: botão com aparência de link no rodapé.
-- `src/lib/meta-pixel.ts`: fila oficial, consentimento, inicialização única e deduplicação.
-- `src/components/meta-pixel.tsx`: sincronização com App Router e mudanças de consentimento.
+Para homologar a versão publicada, usar aba anônima no domínio oficial:
 
-O aviso usa as cores e a fonte existentes, com alvos de toque de pelo menos 44px.
-Não prende o foco nem o rouba na primeira visita. Ao reabrir pelo rodapé, o foco vai
-para o aviso e retorna ao controle ao decidir. Escape fecha uma reabertura quando
-já existe escolha salva, sem mudá-la; na primeira visita, Escape não decide nada.
-Uma reserva de espaço apenas enquanto o aviso está aberto permite alcançar o
-rodapé sem que seus controles fiquem atrás da região fixa.
+1. Antes da escolha, conferir um `fbevents.js`, o ID correto e um PageView no Meta Pixel Helper.
+2. Aceitar: não deve haver outro PageView da mesma visualização.
+3. Recusar, navegar e recarregar: não deve haver novos eventos. Após recarregar, o SDK permanece bloqueado.
+4. Reabrir Preferências e aceitar: verificar retomada sem duplicação da mesma visualização.
+5. No Gerenciador de Eventos, validar o PageView como evento padrão.
 
-## Pixel
+Os testes provam a implementação; a recepção real pela Meta deve ser verificada após a publicação autorizada.
 
-O SDK é `https://connect.facebook.net/en_US/fbevents.js`. A inicialização acontece
-uma vez por documento. `autoConfig` fica desativado e `trackSingle` emite apenas
-PageView para o ID aprovado. Não há Purchase, Lead, InitiateCheckout ou eventos de clique.
-Não há rastreamento por `noscript`.
+## Kiwify e API de Conversões
 
-Pathname e query identificam a visualização. Âncoras e renderizações repetidas não
-geram novos eventos. O callback do SDK relê a preferência, impedindo PageView
-atrasado após revogação. Não são acumuladas visualizações recusadas para envio posterior.
+A CAPI do checkout deve ser configurada **na Kiwify**. Não colocar token no React, em variáveis `NEXT_PUBLIC_*`, no repositório, em capturas ou nesta documentação. Não implementar Purchase na LP para compensar o checkout.
 
-O SDK já baixado pode continuar em memória após rejeição, sob `consent/revoke`;
-isso não pode desfazer requisições enviadas antes da revogação, nem apagar cookies
-de terceiros ou HttpOnly. O próximo documento rejeitado não carrega o SDK.
+A consulta autorizada de 04/12/2026 encontrou o Pixel ativo e registro recente de evento de servidor, mas não retornou Purchase de servidor nos últimos sete dias. Isso não identifica a origem desse evento nem comprova a CAPI do produto. O painel da Kiwify exigiu login na sessão disponível; a configuração não foi alterada.
 
-A ponte técnica permanece disponível para diagnóstico, mas o fluxo normal é o aviso:
+Após autenticar no produto correto:
 
-```js
-window.sagaMarketingConsent?.get();
-window.sagaMarketingConsent?.set("denied");
-```
+1. Conferir Produto → Configurações → Pixels → Facebook e o ID **1452823256403698**.
+2. Conferir token/integração de servidor existente antes de criar ou substituir credenciais.
+3. Se necessário, o responsável deve gerar o token no Gerenciador de Eventos e salvá-lo diretamente no campo CAPI da Kiwify.
+4. Validar a garantia de sete dias e os pagamentos confirmados.
+5. Realizar compra de teste autorizada e conferir Purchase com origem Servidor, incluindo deduplicação quando também houver evento do navegador.
 
-Não inserir chamadas automáticas a `set("granted")` fora de uma decisão explícita
-ou da restauração da preferência versionada.
-
-## Testes locais
-
-```powershell
-npm run build
-npm run lint
-npm run typecheck
-npm run test:e2e -- tests/landing.spec.ts --workers=1
-npm run test:e2e -- tests/meta-pixel.spec.ts --project=desktop-1440 --workers=1
-npm run test:e2e -- tests/cookie-consent.spec.ts --workers=1
-```
-
-Os testes interceptam as requisições da Meta e simulam seu SDK, sem emitir eventos
-reais à conta de anúncios. Verificam aceite, rejeição, persistência, alteração pelo
-rodapé, sincronização entre abas, dados inválidos, teclado, contraste e deduplicação.
-
-## Homologação manual
-
-1. Em uma sessão limpa, abrir a LP: aviso com o texto exato e somente dois botões.
-   No Network, não deve haver requisições para a Meta.
-2. Rejeitar e recarregar: sem aviso e sem Pixel. Reabrir pelo rodapé e aceitar:
-   SDK carregado uma vez e um PageView.
-3. Recarregar após aceite: aviso permanece oculto e há um PageView para o novo acesso.
-4. Reabrir e rejeitar: novos eventos param. Repetir em outra aba para verificar a sincronização.
-5. Conferir desktop e mobile, foco e ausência de rolagem horizontal.
-
-Um aceite manual pode enviar um evento real ao Pixel. No Meta Pixel Helper (ou
-Meta Ads Data Advisor), conferir o ID **1452823256403698** e um PageView. No
-Gerenciador de Eventos, escolher a fonte correta, abrir **Eventos de teste** e
-repetir o fluxo com autorização de marketing. A recepção real na conta da Meta
-não é comprovada pelas simulações automatizadas.
+Não foi efetuada compra, gerado token ou modificada configuração de conta nesta implementação.
 
 ## Referências oficiais
 
+- [Eventos padrão e personalizados](https://developers.facebook.com/documentation/meta-pixel/implementation/conversion-tracking/).
 - [Consentimento da Meta](https://developers.facebook.com/documentation/meta-pixel/implementation/gdpr/).
-- [Bootstrap, modo manual e trackSingle](https://developers.facebook.com/documentation/meta-pixel/advanced/).
-
-Nenhum commit, push, merge ou deploy faz parte desta implementação local.
+- [Preload de imagens no Next.js](https://nextjs.org/docs/app/api-reference/components/image#preload).
