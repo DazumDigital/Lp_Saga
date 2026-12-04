@@ -10,7 +10,7 @@ import { interceptMeta } from "./helpers/meta-pixel";
 test("todos os CTAs preservam UTMs, codificação, parâmetros repetidos e o destino fixo", async ({ page, context }) => {
   const query = "utm_source=meta&utm_medium=cpc&utm_campaign=pron%C3%BAncia+%26+clareza&utm_term=basico&utm_content=video&utm_content=feed&fbclid=teste";
   await context.route(/^https:\/\/pay\.kiwify\.com\.br\/9AVIr7g(?:\?|$)/, route => route.fulfill({ contentType: "text/html", body: "<title>Checkout de teste</title>" }));
-  await page.goto(`/?${query}#inicio`);
+  await page.goto(`/?${query}&_vercel_share=segredo-de-teste&_rsc=interno&x-vercel-protection-bypass=token-de-teste#inicio`);
   const links = page.locator("[data-checkout]");
   await expect(links).toHaveCount(6);
   for (const link of await links.all()) {

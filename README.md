@@ -115,7 +115,7 @@ O quadro acompanha a proporção quadrada da arte, com `object-fit: contain` e l
 3. Receber as pastas `referencias_visuais/` e `referencias_animacoes/`: não estavam junto ao Markdown nem nos ZIPs encontrados em Downloads/attachments. Os seis arquivos de animação não puderam ser revisados; foram implementados os movimentos especificados no próprio briefing.
 4. Confirmar domínio de produção e adicionar canonical, metadataBase e Open Graph com imagem final aprovada em `src/app/layout.tsx`.
 5. Alterar `robots` para permitir indexação quando a publicação de produção for aprovada. A homologação está intencionalmente com `noindex, nofollow`.
-6. Validar a política de reembolso antes de acrescentar afirmações sobre prazos. Nenhuma promessa foi incluída.
+6. A garantia de sete dias foi confirmada pelo responsável em 04/12/2026 e incluída na oferta e no FAQ; manter o texto alinhado à configuração do produto na Kiwify.
 7. Meta Pixel integrado em `src/app/layout.tsx`, com restrição ao domínio oficial e a política de cookies aprovada em [META-PIXEL.md](docs/META-PIXEL.md). A CAPI do checkout depende de configuração e validação na Kiwify.
 
 ## Vercel
