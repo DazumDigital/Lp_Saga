@@ -63,7 +63,7 @@ export function CookieNotice() {
         }}
       >
         <p id="cookie-notice-text">
-          Este site utiliza cookies para melhorar sua experiência de navegação.
+          Já utilizamos cookies e informações de navegação para melhorar sua experiência e medir o desempenho dos nossos anúncios.
         </p>
         <div className="cookie-notice-actions">
           <button

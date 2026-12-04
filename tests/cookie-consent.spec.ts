@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { calls, consentKey, interceptMeta, pixel, ready, sdk } from "./helpers/meta-pixel";
 
-const message = "Este site utiliza cookies para melhorar sua experiência de navegação.";
+const message = "Já utilizamos cookies e informações de navegação para melhorar sua experiência e medir o desempenho dos nossos anúncios.";
 
 test("aviso exato, dois botões e PageView único antes da escolha no domínio oficial", async ({ page }) => {
   const requests = await interceptMeta(page);

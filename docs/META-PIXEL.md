@@ -16,7 +16,7 @@ O responsável confirmou a mudança de opt-in para **opt-out**, conforme o brief
 - Localhost, domínio sem `www`, previews da Vercel e outros hosts ficam sem rastreamento, inclusive após Aceitar.
 - Não há `noscript` de rastreamento nem eventos automáticos de compra, lead ou checkout na LP.
 
-O texto permanece: “Este site utiliza cookies para melhorar sua experiência de navegação.” Existem somente **Aceitar** e **Recusar**. O controle **Preferências de cookies** no rodapé reabre o mesmo aviso. A barra fixa mobile fica oculta enquanto o aviso está aberto.
+Texto aprovado para o aviso: “Já utilizamos cookies e informações de navegação para melhorar sua experiência e medir o desempenho dos nossos anúncios.” Existem somente **Aceitar** e **Recusar**. O controle **Preferências de cookies** no rodapé reabre o mesmo aviso. A barra fixa mobile fica oculta enquanto o aviso está aberto.
 
 ## Persistência e compatibilidade
 
